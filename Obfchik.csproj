@@ -1,11 +1,31 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <AssemblyName>Obfchik</AssemblyName>
+    <RootNamespace>Obfchik</RootNamespace>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Sub-projects live in folders; keep the root app project from globbing them. -->
+    <Compile Remove="ObfEngine\**\*.cs" />
+    <Compile Remove="ObfRuntime\**\*.cs" />
+    <Compile Remove="tools\**\*.cs" />
+    <Page Remove="ObfEngine\**\*.xaml" />
+    <Page Remove="ObfRuntime\**\*.xaml" />
+    <Page Remove="tools\**\*.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="ObfEngine\ObfEngine.csproj" />
+    <Resource Include="InsightwareProductIcon.jpg" />
+  </ItemGroup>
 
 </Project>

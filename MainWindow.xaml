@@ -1,12 +1,348 @@
-﻿<Window x:Class="Obfchik.MainWindow"
+<Window x:Class="Obfchik.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Obfchik"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Obfchik — обфускатор .NET сборок" Height="820" Width="1260"
+        MinWidth="1020" MinHeight="620"
+        Background="#090B0F" Foreground="#E6EDF3"
+        Icon="pack://application:,,,/InsightwareProductIcon.jpg"
+        AllowDrop="True" Drop="Window_Drop" DragOver="Window_DragOver">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Foreground" Value="#E6EDF3"/>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#7DD3FC"/>
+            <Setter Property="Margin" Value="0,26,0,10"/>
+        </Style>
+        <Style x:Key="HintText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#8B949E"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#C9D4E0"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#171C25"/>
+            <Setter Property="Foreground" Value="#E6EDF3"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="CaretBrush" Value="#7DD3FC"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#171C25"/>
+            <Setter Property="Foreground" Value="#E6EDF3"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#0EA5E9"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="26,11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#38BDF8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#0284C7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="#171C25"/>
+            <Setter Property="Foreground" Value="#C9D4E0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#202836"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Background" Value="#10141B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="18"/>
+        </Style>
+    </Window.Resources>
 
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.5"/>
+                    <DoubleAnimation Storyboard.TargetName="RootGrid" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="16" To="0" Duration="0:0:0.5">
+                        <DoubleAnimation.EasingFunction>
+                            <CubicEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Grid x:Name="RootGrid" Opacity="0">
+        <Grid.RenderTransform>
+            <TranslateTransform Y="16"/>
+        </Grid.RenderTransform>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header (без рамки) -->
+        <Border Grid.Row="0" Background="#0C0F14" Padding="22,14">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="pack://application:,,,/InsightwareProductIcon.jpg" Width="44" Height="44" Stretch="UniformToFill"/>
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Obfchik" FontSize="22" FontWeight="Bold"/>
+                    <TextBlock Text="Обфускатор C# / .NET сборок · Insightware" FontSize="12" Foreground="#8B949E"/>
+                </StackPanel>
+                <Border Margin="18,0,0,0" VerticalAlignment="Center" Background="#0C2B1E" CornerRadius="10" Padding="10,4">
+                    <TextBlock x:Name="ProfileBadge" Text="Профиль: Сбалансированный" FontSize="12" Foreground="#3ECF8E" FontWeight="SemiBold"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Content -->
+        <Grid Grid.Row="1" Margin="18,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="430"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left settings -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="0,0,8,0">
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="ФАЙЛ СБОРКИ" Margin="0,2,0,10"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="txtInput" Width="338" ToolTip="Путь к входной DLL/EXE"/>
+                        <Button Style="{StaticResource GhostButton}" Content="Обзор…" Margin="6,0,0,0" Click="BrowseInput_Click"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0" Text="Платформа (.NET Framework / .NET / netstandard), размер и особенности сборки определятся автоматически."/>
+                    <TextBlock Text="Папка результата" Margin="0,12,0,6" FontSize="13" Foreground="#C9D4E0"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="txtOutput" Width="338" ToolTip="Оставьте пустым — результат рядом со входным файлом (*_obf.dll)"/>
+                        <Button Style="{StaticResource GhostButton}" Content="Обзор…" Margin="6,0,0,0" Click="BrowseOutput_Click"/>
+                    </StackPanel>
+                    <CheckBox x:Name="chkOverwrite" Content="Перезаписывать входной файл" Margin="0,10,0,0"/>
+                    <CheckBox x:Name="chkCreateArchive" Content="Создавать архив OBF1234 с результатом" IsChecked="True"/>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="ЗАЩИТЫ"/>
+                    <WrapPanel>
+                        <CheckBox x:Name="chkRename" Content="Переименование" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkIndirect" Content="Косвенные вызовы" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkMath" Content="Мутация математики" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkXor" Content="XOR-индексы [ ]" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkVirtualize" Content="Виртуализация кода" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkImports" Content="Защита импортов (P/Invoke)" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkEmbed" Content="Внедрять рантайм" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkTick" Content="Анти-отладка (тик)" IsChecked="False" Width="200"/>
+                    </WrapPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="Сложность мутации математики:" Margin="0,3,8,0"/>
+                        <ComboBox x:Name="cmbMathLevel" Width="230" ToolTip="Уровень 1 — базовые замены; выше — дополнительные тождественные слои (больше вычислений на каждой операции)">
+                            <ComboBoxItem Content="1 — лёгкая" IsSelected="True"/>
+                            <ComboBoxItem Content="2"/>
+                            <ComboBoxItem Content="3 — средняя"/>
+                            <ComboBoxItem Content="4"/>
+                            <ComboBoxItem Content="5 — максимальная"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0" Text="Косвенные вызовы превращают прямые call в вызовы через делегаты; мутация заменяет a+b на -( -a - b ) и т.п.; XOR-индексы проводят индекс через (v ^ K) ^ K."/>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="АНТИ-ЗАЩИТЫ"/>
+                    <WrapPanel>
+                        <CheckBox x:Name="chkAntiDebug" Content="Анти-отладка" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkAntiVm" Content="Анти-ВМ" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkAntiPatch" Content="Анти-патч (хэш)" IsChecked="True" Width="200"/>
+                    </WrapPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Реакция:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#C9D4E0"/>
+                        <ComboBox x:Name="cmbReaction" Width="240">
+                            <ComboBoxItem Content="FailFast (прервать процесс)" IsSelected="True"/>
+                            <ComboBoxItem Content="KillProcess"/>
+                            <ComboBoxItem Content="Throw исключение"/>
+                            <ComboBoxItem Content="Игнорировать (тихо)"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="ВИРТУАЛИЗАЦИЯ"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Режим:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#C9D4E0"/>
+                        <ComboBox x:Name="cmbVirtMode" Width="240">
+                            <ComboBoxItem Content="Выключена"/>
+                            <ComboBoxItem Content="Ключевые методы" IsSelected="True"/>
+                            <ComboBoxItem Content="Все поддерживаемые"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Мин. размер IL" FontSize="12" Foreground="#8B949E"/>
+                            <TextBox x:Name="txtMinIl" Text="40" Width="94" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Макс. методов" FontSize="12" Foreground="#8B949E"/>
+                            <TextBox x:Name="txtMaxMethods" Text="64" Width="94" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="Включать (маска, *):" FontSize="12" Foreground="#8B949E" Margin="0,10,0,4"/>
+                    <TextBox x:Name="txtIncludeMask" ToolTip="Например: *License* или *Crypto*"/>
+                    <TextBlock Text="Исключать (маска, *):" FontSize="12" Foreground="#8B949E" Margin="0,8,0,4"/>
+                    <TextBox x:Name="txtExcludeMask"/>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="ПЕРЕИМЕНОВАНИЕ"/>
+                    <TextBlock Text="Пресет алфавита:" FontSize="12" Foreground="#8B949E"/>
+                    <ComboBox x:Name="cmbAlphabetPreset" Width="400" Margin="0,4,0,10" SelectionChanged="AlphabetPreset_SelectionChanged">
+                        <ComboBoxItem Content="Похожие символы · Il1O0oS5" Tag="Il1O0oS5" IsSelected="True"/>
+                        <ComboBoxItem Content="Латиница" Tag="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"/>
+                        <ComboBoxItem Content="Латиница + цифры" Tag="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"/>
+                        <ComboBoxItem Content="Кириллица" Tag="абвгдеёжзийклмнопрстуфхцчшщэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ"/>
+                        <ComboBoxItem Content="Кириллица + цифры" Tag="абвгдеёжзийклмнопрстуфхцчшщэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ0123456789"/>
+                        <ComboBoxItem Content="Греческий" Tag="αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"/>
+                        <ComboBoxItem Content="Короткие · lI1" Tag="lI1"/>
+                        <ComboBoxItem Content="Свой вариант (в поле ниже)" Tag=""/>
+                    </ComboBox>
+                    <TextBlock Text="Алфавит символов:" FontSize="12" Foreground="#8B949E"/>
+                    <TextBox x:Name="txtAlphabet" Text="Il1O0oS5" Margin="0,4,0,0" ToolTip="Буквы, цифры и _. Работают только валидные для идентификаторов символы."/>
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0" Text="Алфавит действует везде: классы, namespace, методы, поля, свойства, события, параметры, локальные переменные и служебные имена рантайма."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="Длина имени:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#C9D4E0"/>
+                        <Slider x:Name="sldLength" Width="210" Minimum="4" Maximum="156" Value="9" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Length_ValueChanged"/>
+                        <TextBlock x:Name="lblLength" Text="9" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <WrapPanel Margin="0,6,0,0">
+                        <CheckBox x:Name="chkRenameTypes" Content="Классы и типы" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkRenameNs" Content="Namespace" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkRenameMethods" Content="Методы" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkRenameFields" Content="Поля (bool, string и др.)" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkRenameProps" Content="Свойства" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkRenameEvents" Content="События" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkRenameParams" Content="Параметры (bool, string и др.)" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkRenameLocals" Content="Локальные переменные" IsChecked="True" Width="200"/>
+                        <CheckBox x:Name="chkRenamePublic" Content="Публичные имена" IsChecked="False" Width="200"/>
+                    </WrapPanel>
+                    <CheckBox x:Name="chkForceRename" Content="Принудительно: переименовывать всё, игнорируя рефлексию и публичное API" IsChecked="False" Margin="0,6,0,0"/>
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0" Text="Переменные, поля и параметры типа bool, string и любых других типов переименовываются вместе с выбранными категориями выше. Принудительный режим снимает защиты для рефлексии и публичного API — включайте, только если мод не обращается к именам через рефлексию."/>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="БЕЗОПАСНОСТЬ DLL (НЮАНСЫ)"/>
+                    <TextBlock Style="{StaticResource HintText}" Text="Отметьте особенности вашей сборки — обфускатор выберет безопасные варианты. При загрузке файла галочки проставляются автоматически по анализу."/>
+                    <WrapPanel Margin="0,6,0,0">
+                        <CheckBox x:Name="chkSafetyReflection" Content="Использует рефлексию" Width="200"/>
+                        <CheckBox x:Name="chkSafetySerialization" Content="Сериализация" Width="200"/>
+                        <CheckBox x:Name="chkSafetyWpf" Content="WPF / XAML" Width="200"/>
+                        <CheckBox x:Name="chkSafetyEmit" Content="Reflection.Emit" Width="200"/>
+                        <CheckBox x:Name="chkSafetyLinqExpr" Content="LINQ Expressions" Width="200"/>
+                        <CheckBox x:Name="chkSafetyDI" Content="Dependency Injection" Width="200"/>
+                        <CheckBox x:Name="chkSafetyPInvoke" Content="P/Invoke" Width="200"/>
+                        <CheckBox x:Name="chkKeepPublic" Content="Сохранять публичное API" IsChecked="True" Width="210"/>
+                    </WrapPanel>
+                    <Border Height="28"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Right column -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource Panel}" Padding="0">
+                    <Grid Height="104">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="+" FontSize="36" Foreground="#0EA5E9" HorizontalAlignment="Center" FontWeight="Bold"/>
+                            <TextBlock Text="Перетащите сюда DLL или EXE" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                            <TextBlock Text="Платформа, папки и безопасные настройки определятся автоматически" FontSize="12" Foreground="#8B949E" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource Panel}" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Анализ сборки" FontSize="15" FontWeight="SemiBold" Foreground="#7DD3FC"/>
+                        <TextBlock x:Name="txtFileInfo" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="#C9D4E0" Text="Загрузите файл (перетащите или нажмите «Обзор…»), чтобы увидеть платформу и обнаруженные особенности."/>
+                        <TextBlock x:Name="txtWarnings" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#F5A623" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource Panel}" Margin="0,14,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Журнал" FontSize="15" FontWeight="SemiBold" Foreground="#7DD3FC" Margin="0,0,0,10"/>
+                        <TextBox Grid.Row="1" x:Name="txtLog" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                 FontFamily="Consolas" FontSize="12.5" Background="#0A0D12" BorderThickness="0" Foreground="#C9D4E0"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Bottom bar (без рамки) -->
+        <Border Grid.Row="2" Background="#0C0F14" Padding="22,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <ProgressBar x:Name="progBusy" Height="6" Width="340" IsIndeterminate="True" Visibility="Collapsed" Foreground="#0EA5E9" Background="#171C25"/>
+                    <TextBlock x:Name="txtStatus" Text="Готово к работе. Перетащите DLL в окно." FontSize="13" Foreground="#8B949E" Margin="0,6,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="1" x:Name="btnOpenFolder" Style="{StaticResource GhostButton}" Content="Открыть папку результата" Margin="0,0,10,0" Click="OpenFolder_Click" IsEnabled="False"/>
+                <Button Grid.Column="2" x:Name="btnAnalyze" Style="{StaticResource GhostButton}" Content="Повторить анализ" Margin="0,0,10,0" Click="Analyze_Click"/>
+                <Button Grid.Column="3" x:Name="btnRun" Style="{StaticResource PrimaryButton}" Content="Обфусцировать" Click="Run_Click"/>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

@@ -5,6 +5,10 @@ VisualStudioVersion = 17.14.37614.0 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Obfchik", "Obfchik.csproj", "{2A51E0A8-21EE-4E0B-AA84-C60CD6F2A32D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObfEngine", "ObfEngine\ObfEngine.csproj", "{ED9FDA73-192D-41B3-8C64-2F11191330F5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObfRuntime", "ObfRuntime\ObfRuntime.csproj", "{458ECED6-C294-4535-AFD2-A5880F90FEA5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +19,14 @@ Global
 		{2A51E0A8-21EE-4E0B-AA84-C60CD6F2A32D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2A51E0A8-21EE-4E0B-AA84-C60CD6F2A32D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2A51E0A8-21EE-4E0B-AA84-C60CD6F2A32D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ED9FDA73-192D-41B3-8C64-2F11191330F5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED9FDA73-192D-41B3-8C64-2F11191330F5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED9FDA73-192D-41B3-8C64-2F11191330F5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED9FDA73-192D-41B3-8C64-2F11191330F5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{458ECED6-C294-4535-AFD2-A5880F90FEA5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{458ECED6-C294-4535-AFD2-A5880F90FEA5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{458ECED6-C294-4535-AFD2-A5880F90FEA5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{458ECED6-C294-4535-AFD2-A5880F90FEA5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

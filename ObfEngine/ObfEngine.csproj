@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="dnlib" Version="4.5.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Build the runtime first, then embed its DLL so Obfchik.exe is self-contained. -->
+    <ProjectReference Include="..\ObfRuntime\ObfRuntime.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <EmbeddedResource Include="..\ObfRuntime\bin\$(Configuration)\netstandard2.0\ObfRuntime.dll" LogicalName="ObfRuntime.g.dll" />
+  </ItemGroup>
+</Project>
